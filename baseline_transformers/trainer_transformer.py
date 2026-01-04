@@ -4,10 +4,9 @@ import pandas as pd
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder
 
-from dataset import *
-from model import *
+from dataset import FiveDataset
+from model import ModelForClassification
 from trainer import Trainer
 
 import argparse
@@ -78,9 +77,11 @@ def main(config_path):
         test_data2 = pd.read_csv(test_path)
                 
 
-    train_split, val_split = train_test_split(train_data, test_size=0.33, random_state=42)
-    if not create_val:
+    if create_val:
+        train_split, val_split = train_test_split(train_data, test_size=0.33, random_state=42)
+    else:
         train_split = train_data
+        val_split = train_data.sample(n=min(1000, len(train_data)), random_state=42)  # Use a sample for validation metrics
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, truncation=True, do_lower_case=True)
 

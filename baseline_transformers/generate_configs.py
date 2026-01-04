@@ -45,6 +45,6 @@ for batch_size in [16, ]:
                 os.makedirs(f'./configs2', exist_ok=True)
                 with open(f'./configs2/config_{k}.json', 'w') as f:
                     json.dump(new_conf, f)
-                with open(f'./run_configs4.sh', '+a') as f:
+                with open(f'./run_configs4.sh', 'a') as f:
                     f.write(f'PYTHONPATH=./ OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=0 python trainer_transformer.py --config ./configs2/config_{k}.json\n')
 

@@ -38,7 +38,7 @@ for C in [1.0, 2.0, 10.0]:
                     os.makedirs(f'./configs3/', exist_ok=True)
                     with open(f'./configs3/config_{k}.json', 'w') as f:
                         json.dump(new_conf, f)
-                    with open(f'./run_configs3.sh', '+a') as f:
+                    with open(f'./run_configs3.sh', 'a') as f:
                         f.write(f'OMP_NUM_THREADS=1 PYTHONPATH=./ python train_tfidf.py --config ./configs3/config_{k}.json\n')
 
 print(f'Generated {k} configs')
