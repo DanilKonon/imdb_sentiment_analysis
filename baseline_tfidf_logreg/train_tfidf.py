@@ -7,7 +7,6 @@ import numpy as np
 import nltk
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import LabelEncoder
 from sklearn.model_selection import train_test_split
 import json
 from pathlib import Path
@@ -60,15 +59,16 @@ def main(config_path):
     )
 
     # Split train, val tf-idf
-    X_train_texts, X_val_texts, y_train, y_val = train_test_split(train["text"], train["label"], test_size=config["test_size"], random_state=42)
-    if not create_val:
+    if create_val:
+        X_train_texts, X_val_texts, y_train, y_val = train_test_split(train["text"], train["label"], test_size=config["test_size"], random_state=42)
+    else:
         X_train_texts, y_train = train["text"], train["label"]
+        X_val_texts, y_val = None, None
 
     print(f"train len: {len(X_train_texts)}")
 
-
     X_train = vect_word.fit_transform(X_train_texts)
-    X_val = vect_word.transform(X_val_texts)
+    X_val = vect_word.transform(X_val_texts) if X_val_texts is not None else None
 
     # Map tf-idf on test
     X_test = vect_word.transform(test["text"])
@@ -89,7 +89,7 @@ def main(config_path):
 
     # Predict probabilities
     train_acc = compute_accuracy(y_train, logreg.predict(X_train))
-    val_acc = compute_accuracy(y_val, logreg.predict(X_val))
+    val_acc = compute_accuracy(y_val, logreg.predict(X_val)) if X_val is not None else None
     test_acc = compute_accuracy(y_test, logreg.predict(X_test))
     test_acc2 = compute_accuracy(y_test2, logreg.predict(X_test2))
     

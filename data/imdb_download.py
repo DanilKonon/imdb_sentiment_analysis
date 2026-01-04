@@ -53,37 +53,33 @@ def get_movies_for_date_range(start_date, end_date):
 
         start += 50  # Move to the next page
         time.sleep(2)  # Be respectful to IMDb's servers
-        break
-    # time.sleep(2)s
 
     return movies
 
 def get_all_movies():
-    for year in range(2020, 2025):  # Iterate over each year from 2012 to 2024
-        all_movies = []
+    total_movies = []
+    for year in range(2020, 2025):  # Iterate over each year from 2020 to 2024
+        year_movies = []
         
         start_date = datetime(year, 1, 1)
         end_date = datetime(year, 12, 31)
         k = 0
         for single_date in daterange(start_date, end_date):
             movies = get_movies_for_date_range(single_date.strftime("%Y-%m-%d"), single_date.strftime("%Y-%m-%d"))
-            all_movies.extend(movies)
-            print(f"Found {len(movies)} -> {len(set(all_movies))} movies on {single_date.strftime('%Y-%m-%d')}.")
+            year_movies.extend(movies)
+            print(f"Found {len(movies)} -> {len(set(year_movies))} movies on {single_date.strftime('%Y-%m-%d')}.")
             k += 1
 
             if k % 10 == 0:
-                import json
-                print(f"saving {year} {len(all_movies)} movies to imdb_movies.json")
+                print(f"saving {year} {len(year_movies)} movies to imdb_movies.json")
                 with open(f"imdb_movies_{year}.json", "w") as f:
-                    json.dump(all_movies, f)
+                    json.dump(year_movies, f)
 
-        import json
-        print(f"saving {year} {len(all_movies)} movies to imdb_movies_{year}.json")
+        print(f"saving {year} {len(year_movies)} movies to imdb_movies_{year}.json")
         with open(f"imdb_movies_{year}.json", "w") as f:
-            json.dump(all_movies, f)
-            
-    print(f"Total movies found: {len(all_movies)}")
-    return all_movies
+            json.dump(year_movies, f)
+        total_movies.extend(year_movies)
+    return total_movies
 
 
 all_movies = get_all_movies()

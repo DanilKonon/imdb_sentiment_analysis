@@ -5,7 +5,7 @@ The new IMDb reviews dataset was collected in a similar way to the original one.
 
 ## Data 
 New IMDb review dataset was collected
-Tnree scripts:
+Three scripts:
 1. data/imdb_download.py downloads all movies from 2012 year to 2024 in a directory
 2. data/imdb_reviews_download.py for every movie downloads all its reviews 
 3. Finally, in jupyter notebook the dataset is created. Labels are assigned, neutral reviews are removed, undersampling is performed for those movies that have too many reviews, and balancing of the dataset is done so that there is an equal number of positive and negative reviews.  

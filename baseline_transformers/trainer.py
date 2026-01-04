@@ -3,7 +3,7 @@ from typing import Dict
 import torch
 from numpy import asarray
 from torch.nn import CrossEntropyLoss
-from torch.optim import Adam, AdamW
+from torch.optim import AdamW
 from tqdm import tqdm
 
 from model import ModelForClassification
@@ -21,7 +21,7 @@ class Trainer:
         )
         self.model = None
         self.history = None
-        self.loss_fn = CrossEntropyLoss(weight=self.config.get('weight', None), label_smoothing=self.config['label_smoothing'])
+        self.loss_fn = CrossEntropyLoss(weight=self.config.get('weights', None), label_smoothing=self.config['label_smoothing'])
         self.device = config['device']
         self.verbose = config.get('verbose', True)
         self.num_steps = config.get('num_steps', None)
@@ -90,9 +90,8 @@ class Trainer:
         all_logits = torch.cat(all_logits).to(self.device)
         loss = self.loss_fn(all_logits, all_labels).item()
         acc = (all_logits.argmax(1) == all_labels).float().mean().item()
-        print(acc)
         if self.verbose:
-            val_dataloader.set_description(f"Loss={loss:.3}; Acc:{acc:.3}")
+            print(f"Loss={loss:.3}; Acc={acc:.3}")
         return {
             'acc': acc,
             'loss': loss,
@@ -126,7 +125,7 @@ class Trainer:
 
     @classmethod
     def load(cls, path: str):
-        ckpt = torch.load(path)
+        ckpt = torch.load(path, weights_only=False)
         keys = ["config", "trainer_config", "model_state_dict"]
         for key in keys:
             if key not in ckpt:
